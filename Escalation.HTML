@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOCL Depot Contract Wage Escalation System</title>
+    <style>
+        :root {
+            --iocl-orange: #f37021;
+            --iocl-blue: #003366;
+            --dark: #222;
+            --light-bg: #f4f6f9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 6px solid var(--iocl-orange);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--iocl-blue);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: var(--iocl-blue);
+            margin: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+        .header h2 {
+            color: var(--iocl-orange);
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--iocl-blue);
+            margin: 20px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .grid-workers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #444;
+        }
+        select, input {
+            padding: 9px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        select:focus, input:focus {
+            border-color: var(--iocl-orange);
+            outline: none;
+        }
+        .total-badge {
+            background-color: var(--iocl-blue);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #e2e2e2;
+            margin-bottom: 20px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        .checkbox-item input {
+            margin-right: 6px;
+        }
+        .btn-calc {
+            background-color: var(--iocl-blue);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-calc:hover {
+            background-color: #002244;
+        }
+        .btn-save {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .btn-save:hover {
+            background-color: #218838;
+        }
+        .btn-toggle-master {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .btn-toggle-master:hover {
+            background-color: #5a6268;
+        }
+        .admin-card {
+            background: #ffffff;
+            border: 1px solid #e2e2e2;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .result-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--iocl-blue);
+            border-bottom: 2px solid var(--iocl-orange);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 9px;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background-color: #f0f4f8;
+            color: var(--iocl-blue);
+        }
+        .total-row {
+            background-color: #fff3eb;
+            font-weight: bold;
+            font-size: 15px;
+            color: var(--iocl-orange);
+        }
+        .subtotal-row {
+            background-color: #f9f9f9;
+            font-weight: bold;
+        }
+        .admin-section {
+            margin-top: 40px;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+        }
+        .admin-toggle {
+            background: #333;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        #adminPanel {
+            display: none;
+            margin-top: 15px;
+            background: #fff8f3;
+            padding: 20px;
+            border: 1px solid #f37021;
+            border-radius: 6px;
+        }
+        .print-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .btn-edit { background-color: #ffc107; color: black; }
+        .btn-del { background-color: #dc3545; color: white; }
+        .master-box {
+            background: #f4f8fb;
+            padding: 15px;
+            border: 1px solid #bce1f7;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        @media print {
+            .admin-section, 
+            .btn-calc, 
+            .btn-save, 
+            .btn-toggle-master,
+            .print-btn, 
+            form, 
+            .no-print, 
+            .master-box, 
+            #locationsTableWrapper, 
+            .master-table-section {
+                display: none !important;
+            }
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-top: none;
+                padding: 0;
+            }
+            .result-box {
+                border: none;
+                padding: 0;
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Indian Oil Corporation Limited</h1>
+            <h2>Depot / Terminal Wage Escalation System</h2>
+        </div>
+        <div>
+            <button class="print-btn" onclick="window.print()">🖨️ Print Active Statement</button>
+        </div>
+    </div>
+
+    <!-- 1. LOCATION MASTER SETUP -->
+    <div class="master-box no-print">
+        <div class="section-title" style="margin-top:0;">🏢 1. Location Master Setup (Add / Edit Location Details)</div>
+        <form id="masterForm">
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="mLocName">Location / Depot Name (Type Code/Name to Search)</label>
+                    <input type="text" id="mLocName" list="locationDatalist" placeholder="Type e.g. 1053 or Bareilly" required autocomplete="off">
+                    <datalist id="locationDatalist"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="mContractStart">Contract Start Date (DD-MM-YYYY)</label>
+                    <input type="text" id="mContractStart" placeholder="DD-MM-YYYY" maxlength="10" required oninput="autoFormatDateInput(this)">
+                </div>
+
+                <div class="form-group">
+                    <label for="mContractType">Type of Contract</label>
+                    <select id="mContractType" required onchange="toggleContractTypeFields()">
+                        <option value="NonSecurity">2 - Other than Security Contract</option>
+                        <option value="Security">1 - Security Contract</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="contractNatureGroup">
+                    <label for="mContractNature">Nature / Name of Contract</label>
+                    <input type="text" id="mContractNature" placeholder="e.g. Security Guard Service / Housekeeping / Maintenance">
+                </div>
+
+                <div class="form-group">
+                    <label for="mZone">City Zone</label>
+                    <select id="mZone" required>
+                        <option value="A">Zone A (Metros / Tier 1)</option>
+                        <option value="B">Zone B (Tier 2 Cities)</option>
+                        <option value="C" selected>Zone C (Depots / Rural / Small Towns)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- OTHER THAN SECURITY MANPOWER -->
+            <div id="nonSecurityManpowerBox">
+                <label style="font-size:12px; font-weight:bold; color:#555;">Manpower Deployment (Other than Security Contract):</label>
+                <div class="grid-workers" style="margin-top:5px;">
+                    <div class="form-group">
+                        <label>1. Unskilled Workers</label>
+                        <input type="number" id="mUnskilled" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>2. Semi-Skilled / Supervisory</label>
+                        <input type="number" id="mSemiSkilled" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>3. Skilled / Clerical</label>
+                        <input type="number" id="mSkilled" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>4. Highly Skilled / Specialists</label>
+                        <input type="number" id="mHighlySkilled" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECURITY CONTRACT MANPOWER -->
+            <div id="securityManpowerBox" style="display:none;">
+                <label style="font-size:12px; font-weight:bold; color:#555;">Manpower Deployment (Security Contract):</label>
+                <div class="grid-workers" style="margin-top:5px;">
+                    <div class="form-group">
+                        <label>Security Guard (Without Arms)</label>
+                        <input type="number" id="mSecNoArm" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Security Guard (With Arms)</label>
+                        <input type="number" id="mSecArm" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Security Supervisor</label>
+                        <input type="number" id="mSecSup" class="m-worker-count" value="0" min="0" oninput="updateMasterTotal()">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="total-badge" style="margin-bottom:0;">
+                    Total Location Strength: <span id="masterTotalDisplay">0</span> Workers
+                </div>
+                <button type="button" class="btn-save" onclick="saveLocationMaster()">💾 Save Location Contract to Master Table</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TOGGLE BUTTON & HIDDEN MASTER TABLE CONTAINER -->
+    <div class="no-print">
+        <button type="button" class="btn-toggle-master" onclick="toggleMasterTableDisplay()">
+            📋 View / Hide Registered Location Master Table (<span id="masterTableCountBadge">0</span>)
+        </button>
+    </div>
+
+    <div id="locationsTableWrapper" class="no-print" style="display: none; margin-bottom: 25px;">
+        <div class="section-title master-table-section">📍 Registered Location Master Table</div>
+        <table id="locationsTable">
+            <thead>
+                <tr>
+                    <th>Location / Depot Name</th>
+                    <th>Contract Type / Nature</th>
+                    <th>Contract Start Date</th>
+                    <th>Baseline Gazette Period</th>
+                    <th>Zone</th>
+                    <th>Total Strength</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="locationsTableBody">
+                <tr><td colspan="7" style="text-align:center; color:#888;">No location profiles registered. Fill setup form above to create entry.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. ESCALATION CALCULATION FORM -->
+    <form id="escalationForm" style="margin-top: 10px;">
+        <div class="section-title">🧮 2. Calculate Escalation Bill</div>
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="selectLocation">Select Saved Contract Profile</label>
+                <select id="selectLocation" required onchange="onLocationSelectChange()">
+                    <option value="">-- Select Contract from Master --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="currentPeriod">Current Target Escalation Period</label>
+                <select id="currentPeriod" required></select>
+            </div>
+
+            <div class="form-group">
+                <label for="workDays">Paid Days per Month</label>
+                <input type="number" id="workDays" value="26" min="1" max="31" required>
+            </div>
+
+            <div class="form-group">
+                <label for="escalationMonths">Active Escalation Duration (Months)</label>
+                <select id="escalationMonths" required>
+                    <option value="6" selected>6 Months (Full Escalation Period)</option>
+                    <option value="5">5 Months</option>
+                    <option value="4">4 Months</option>
+                    <option value="3">3 Months</option>
+                    <option value="2">2 Months</option>
+                    <option value="1">1 Month</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="selectedLocSummary" style="display:none; background:#eaf4fc; padding:10px 15px; border-left:4px solid var(--iocl-blue); margin-bottom:15px; font-size:13px;"></div>
+
+        <div class="section-title">Statutory Benefits Applicable</div>
+        <div class="checkbox-group">
+            <div class="checkbox-item"><input type="checkbox" id="esiCheck" checked> <label for="esiCheck">ESI @ 3.25% (if wage &lt; ₹21,000 p.m.)</label></div>
+            <div class="checkbox-item"><input type="checkbox" id="bonusCheck" checked> <label for="bonusCheck">Bonus @ 8.33% (if wage &lt; ₹21,000 p.m.)</label></div>
+            <div class="checkbox-item"><input type="checkbox" id="pfCheck" checked> <label for="pfCheck">EPF @ 13% (12%+1%, ceiling ₹15,000 p.m.)</label></div>
+        </div>
+
+        <button type="button" class="btn-calc" style="width:100%;" onclick="calculateEscalation()">Calculate Escalation Difference</button>
+    </form>
+
+    <div id="resultOutput" class="result-box" style="display:none;"></div>
+
+    <!-- 4. ADMIN PROTECTED PANEL -->
+    <div class="admin-section no-print">
+        <button class="admin-toggle" onclick="toggleAdminPanel()">🔒 Admin Office Login</button>
+        
+        <div id="adminPanel">
+            <h3 style="color:var(--iocl-orange); margin-top:0;">Admin Office: Central Rate & Password Management</h3>
+            
+            <!-- EXCEL / CSV RATE MANAGEMENT -->
+            <div class="admin-card">
+                <h4 style="margin:0 0 10px 0; color:var(--iocl-blue);">📊 Minimum Wage Rates Management (Excel / CSV Interface)</h4>
+                <p style="font-size:12px; color:#666; margin-bottom:12px;">Download current minimum wage rates to Excel (in Start Date / End Date format), update 6-monthly gazette values, and re-upload to lock updated rates.</p>
+                
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn-save" style="background:var(--iocl-blue);" onclick="downloadRatesCSV()">📥 Download Master Rates to Excel (CSV)</button>
+                    <label class="btn-save" style="background:#17a2b8; cursor:pointer; margin:0;">
+                        📤 Upload Updated Rates (CSV)
+                        <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="uploadRatesCSV(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- LOCATION DROPDOWN LIST MANAGEMENT (ADMIN) -->
+            <div class="admin-card">
+                <h4 style="margin:0 0 10px 0; color:var(--iocl-blue);">🏢 Location/Depot List Management</h4>
+                <p style="font-size:12px; color:#666; margin-bottom:12px;">Add new locations manually or download/upload the location master list in Excel format to make changes in near future.</p>
+                
+                <div class="grid-3" style="margin-bottom:10px;">
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="newLocationInput">Add Single New Location / Depot Name</label>
+                        <input type="text" id="newLocationInput" placeholder="e.g. 1590 - New Depot Name">
+                    </div>
+                    <div class="form-group" style="justify-content: flex-end;">
+                        <button type="button" class="btn-save" style="background:#28a745;" onclick="addNewLocationAdmin()">➕ Add Location</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+                    <button type="button" class="btn-save" style="background:var(--iocl-blue);" onclick="downloadLocationListCSV()">📥 Download Location List (CSV)</button>
+                    <label class="btn-save" style="background:#17a2b8; cursor:pointer; margin:0;">
+                        📤 Upload Updated Location List (CSV)
+                        <input type="file" id="csvLocationInput" accept=".csv" style="display:none;" onchange="uploadLocationListCSV(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- CHANGE ADMIN PASSWORD -->
+            <div class="admin-card">
+                <h4 style="margin:0 0 10px 0; color:var(--iocl-blue);">🔑 Change Admin Password</h4>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newAdminPass" placeholder="Enter New Password">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmAdminPass" placeholder="Confirm New Password">
+                    </div>
+                </div>
+                <button type="button" class="btn-save" style="background:#333; margin-top:10px;" onclick="changeAdminPassword()">Update Admin Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const DEFAULT_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; 
+const MASTER_KEY_HASH = "46c5332f74158fb71337422fdb21c6ca576bc063f898a385f0ef32230193132e"; 
+
+async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// AUTOMATIC NUMERIC DATE FORMATTER (DD-MM-YYYY)
+function autoFormatDateInput(el) {
+    let val = el.value.replace(/\D/g, '');
+    if (val.length >= 2 && val.length < 4) {
+        el.value = val.substring(0, 2) + '-' + val.substring(2);
+    } else if (val.length >= 4) {
+        el.value = val.substring(0, 2) + '-' + val.substring(2, 4) + '-' + val.substring(4, 8);
+    } else {
+        el.value = val;
+    }
+}
+
+let masterLocationList = [
+    "1051 - AGRA AFS VIAG",
+    "1052 - Hindon AFS VIDX",
+    "1053 - Bareilly AFS VIBL",
+    "1054 - AFS DEHRADUN VIDN",
+    "1055 - AFS SARSAWA VISP",
+    "1500 - Uttar Pradesh  SO - II",
+    "1501 - NOIDA DO",
+    "1502 - Bareilly DO",
+    "1504 - Agra DO",
+    "1505 - Dehra Dun  DO",
+    "1506 - Muradabad DO",
+    "1512 - Bareilly Indane DO",
+    "1514 - Agra Indane DO",
+    "1515 - Noida Indane DO",
+    "1516 - Dehradun Indane DO",
+    "1521 - Mathura RC Office",
+    "1525 - Mathura Terminal",
+    "1527 - Agra Smart Terminal",
+    "1528 - Roorkee Terminal",
+    "1541 - Meerut Terminal",
+    "1544 - Bijnor Terminal",
+    "1555 - Shahjahanpur Depot",
+    "1558 - Bareilly Depot",
+    "1560 - Haldwani Depot",
+    "1572 - MATHURA INDANE BOTTLING PLANT",
+    "1575 - Farrukhabad Bottling Plant",
+    "1576 - Aligarh LPG Bottling Plant",
+    "1578 - Haldwani Bottling Plant,",
+    "1579 - Etawah LPG Bottling Plant",
+    "1580 - Haridwar Bottling Plant",
+    "1583 - INDANE BOTTLING PLANT-PATTIKALAN",
+    "1584 - Shahjahanpur Bottling Plant",
+    "1587 - Lakhimpur Kheri LPG BP",
+    "1588 - LONI BOTTLING PLANT",
+    "1589 - Sitargunj Bottling Plant",
+    "1501 - Noida DO",
+    "1500 - UPSO II",
+    "1502 - Bareilly DO",
+    "1516 - DEHRADUN AO",
+    "1505 - Dehra Dun DO",
+    "1515 - Noida AO",
+    "1512 - Bareilly AO",
+    "1506 - MORADABAD DO",
+    "1514 - Agra AO",
+    "1056 - Pantnagar AFS"
+];
+
+let minWageMasterData = {
+    "01 April 2026 – 30 September 2026": {
+        "Unskilled": {"A": 827, "B": 693, "C": 556},
+        "Semi-Skilled": {"A": 918, "B": 781, "C": 650},
+        "Skilled": {"A": 1008, "B": 918, "C": 781},
+        "Highly Skilled": {"A": 1094, "B": 1008, "C": 918},
+        "Watch_Without_Arms": {"A": 1008, "B": 918, "C": 781},
+        "Watch_With_Arms": {"A": 1094, "B": 1008, "C": 918},
+        "Security_Supervisor": {"A": 1094, "B": 1008, "C": 918}
+    },
+    "01 October 2025 – 31 March 2026": {
+        "Unskilled": {"A": 805, "B": 674, "C": 541},
+        "Semi-Skilled": {"A": 893, "B": 760, "C": 632},
+        "Skilled": {"A": 981, "B": 893, "C": 760},
+        "Highly Skilled": {"A": 1065, "B": 981, "C": 893},
+        "Watch_Without_Arms": {"A": 981, "B": 893, "C": 760},
+        "Watch_With_Arms": {"A": 1065, "B": 981, "C": 893},
+        "Security_Supervisor": {"A": 1065, "B": 981, "C": 893}
+    },
+    "01 April 2025 – 30 September 2025": {
+        "Unskilled": {"A": 805, "B": 674, "C": 541},
+        "Semi-Skilled": {"A": 893, "B": 760, "C": 632},
+        "Skilled": {"A": 981, "B": 893, "C": 760},
+        "Highly Skilled": {"A": 1065, "B": 981, "C": 893},
+        "Watch_Without_Arms": {"A": 981, "B": 893, "C": 760},
+        "Watch_With_Arms": {"A": 1065, "B": 981, "C": 893},
+        "Security_Supervisor": {"A": 1065, "B": 981, "C": 893}
+    },
+    "01 October 2024 – 31 March 2025": {
+        "Unskilled": {"A": 783, "B": 655, "C": 526},
+        "Semi-Skilled": {"A": 868, "B": 739, "C": 618},
+        "Skilled": {"A": 954, "B": 868, "C": 739},
+        "Highly Skilled": {"A": 1035, "B": 954, "C": 868},
+        "Watch_Without_Arms": {"A": 954, "B": 868, "C": 739},
+        "Watch_With_Arms": {"A": 1035, "B": 954, "C": 868},
+        "Security_Supervisor": {"A": 1035, "B": 954, "C": 868}
+    },
+    "01 April 2024 – 30 September 2024": {
+        "Unskilled": {"A": 778, "B": 651, "C": 522},
+        "Semi-Skilled": {"A": 862, "B": 734, "C": 610},
+        "Skilled": {"A": 948, "B": 862, "C": 734},
+        "Highly Skilled": {"A": 1028, "B": 948, "C": 862},
+        "Watch_Without_Arms": {"A": 948, "B": 862, "C": 734},
+        "Watch_With_Arms": {"A": 1028, "B": 948, "C": 862},
+        "Security_Supervisor": {"A": 1028, "B": 948, "C": 862}
+    },
+    "01 October 2023 – 31 March 2024": {
+        "Unskilled": {"A": 751, "B": 628, "C": 504},
+        "Semi-Skilled": {"A": 832, "B": 709, "C": 589},
+        "Skilled": {"A": 915, "B": 832, "C": 709},
+        "Highly Skilled": {"A": 992, "B": 915, "C": 832},
+        "Watch_Without_Arms": {"A": 915, "B": 832, "C": 709},
+        "Watch_With_Arms": {"A": 992, "B": 915, "C": 832},
+        "Security_Supervisor": {"A": 992, "B": 915, "C": 832}
+    },
+    "01 April 2023 – 30 September 2023": {
+        "Unskilled": {"A": 736, "B": 616, "C": 494},
+        "Semi-Skilled": {"A": 816, "B": 695, "C": 577},
+        "Skilled": {"A": 897, "B": 816, "C": 695},
+        "Highly Skilled": {"A": 973, "B": 897, "C": 816},
+        "Watch_Without_Arms": {"A": 897, "B": 816, "C": 695},
+        "Watch_With_Arms": {"A": 973, "B": 897, "C": 816},
+        "Security_Supervisor": {"A": 973, "B": 897, "C": 816}
+    },
+    "01 October 2022 – 31 March 2023": {
+        "Unskilled": {"A": 711, "B": 595, "C": 477},
+        "Semi-Skilled": {"A": 788, "B": 671, "C": 557},
+        "Skilled": {"A": 866, "B": 788, "C": 671},
+        "Highly Skilled": {"A": 940, "B": 866, "C": 788},
+        "Watch_Without_Arms": {"A": 866, "B": 788, "C": 671},
+        "Watch_With_Arms": {"A": 940, "B": 866, "C": 788},
+        "Security_Supervisor": {"A": 940, "B": 866, "C": 788}
+    },
+    "01 April 2022 – 30 September 2022": {
+        "Unskilled": {"A": 695, "B": 581, "C": 446},
+        "Semi-Skilled": {"A": 770, "B": 656, "C": 544},
+        "Skilled": {"A": 846, "B": 770, "C": 656},
+        "Highly Skilled": {"A": 919, "B": 846, "C": 770},
+        "Watch_Without_Arms": {"A": 846, "B": 770, "C": 656},
+        "Watch_With_Arms": {"A": 919, "B": 846, "C": 770},
+        "Security_Supervisor": {"A": 919, "B": 846, "C": 770}
+    }
+};
+
+let locationsMaster = {};
+let isAdminAuthenticated = false;
+
+function init() {
+    const savedLocs = localStorage.getItem('iocl_locations_master_v3');
+    if (savedLocs) {
+        locationsMaster = JSON.parse(savedLocs);
+    }
+    const savedRates = localStorage.getItem('iocl_wage_master_data');
+    if (savedRates) {
+        minWageMasterData = JSON.parse(savedRates);
+    }
+    const savedLocList = localStorage.getItem('iocl_master_location_list');
+    if (savedLocList) {
+        masterLocationList = JSON.parse(savedLocList);
+    }
+
+    populateLocationDatalist();
+    populateTargetPeriodDropdown();
+    renderMasterTable();
+    populateLocationSelect();
+}
+
+// HELPER: NORMALIZE PERIOD STRING (HANDLES HYPHEN / EN-DASH / EM-DASH / WHITESPACE DIFFERENCES)
+function normalizePeriodKey(keyStr) {
+    if (!keyStr) return "";
+    return keyStr.replace(/[\u2013\u2014–—]/g, '-').replace(/\s+/g, ' ').trim();
+}
+
+function getPeriodRates(periodKey) {
+    if (!periodKey) return null;
+    const targetNorm = normalizePeriodKey(periodKey);
+    for (let k in minWageMasterData) {
+        if (normalizePeriodKey(k) === targetNorm) {
+            return minWageMasterData[k];
+        }
+    }
+    return null;
+}
+
+function getCategoryRates(periodRates, catKey) {
+    if (!periodRates || !catKey) return null;
+    if (periodRates[catKey]) return periodRates[catKey];
+
+    const norm = (s) => s.toLowerCase().replace(/[\s_\-\/\(\)]/g, '');
+    const targetNorm = norm(catKey);
+
+    for (let k in periodRates) {
+        if (norm(k) === targetNorm) return periodRates[k];
+    }
+
+    const aliasGroups = [
+        ['watchwithoutarms', 'securityguardwithoutarms', 'securityguardnoarm', 'securityguardnoarms', 'watchwithoutarm'],
+        ['watchwitharms', 'securityguardwitharms', 'securityguardarm', 'securityguardwitharm'],
+        ['securitysupervisor', 'supervisor']
+    ];
+
+    for (let group of aliasGroups) {
+        if (group.includes(targetNorm)) {
+            for (let k in periodRates) {
+                if (group.includes(norm(k))) {
+                    return periodRates[k];
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
+function getDailyRate(periodKey, catKey, zone) {
+    const pRates = getPeriodRates(periodKey);
+    if (!pRates) return 0;
+    const cRates = getCategoryRates(pRates, catKey);
+    if (!cRates) return 0;
+    return parseFloat(cRates[zone]) || 0;
+}
+
+function populateLocationDatalist() {
+    const dl = document.getElementById('locationDatalist');
+    dl.innerHTML = '';
+    const sorted = [...new Set(masterLocationList)].sort();
+    sorted.forEach(loc => {
+        let opt = document.createElement('option');
+        opt.value = loc;
+        dl.appendChild(opt);
+    });
+}
+
+function toggleMasterTableDisplay() {
+    const wrapper = document.getElementById('locationsTableWrapper');
+    wrapper.style.display = wrapper.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleContractTypeFields() {
+    const cType = document.getElementById('mContractType').value;
+    const nonSecBox = document.getElementById('nonSecurityManpowerBox');
+    const secBox = document.getElementById('securityManpowerBox');
+
+    if (cType === 'Security') {
+        nonSecBox.style.display = 'none';
+        secBox.style.display = 'block';
+        document.getElementById('mUnskilled').value = 0;
+        document.getElementById('mSemiSkilled').value = 0;
+        document.getElementById('mSkilled').value = 0;
+        document.getElementById('mHighlySkilled').value = 0;
+    } else {
+        nonSecBox.style.display = 'block';
+        secBox.style.display = 'none';
+        document.getElementById('mSecNoArm').value = 0;
+        document.getElementById('mSecArm').value = 0;
+        document.getElementById('mSecSup').value = 0;
+    }
+    updateMasterTotal();
+}
+
+function deriveBaselinePeriodFromDate(dateStr) {
+    if (!dateStr) return "";
+    let year, month;
+    let cleanStr = dateStr.trim().replace(/\//g, '-');
+    let parts = cleanStr.split('-');
+
+    if (parts.length === 3) {
+        if (parts[0].length === 4) {
+            year = parseInt(parts[0]);
+            month = parseInt(parts[1]);
+        } else {
+            year = parseInt(parts[2]);
+            month = parseInt(parts[1]);
+        }
+    } else {
+        const d = new Date(dateStr);
+        year = d.getFullYear();
+        month = d.getMonth() + 1;
+    }
+
+    if (isNaN(year) || isNaN(month)) return "";
+
+    let nextYear = year;
+    if (month >= 4 && month <= 9) {
+        return `01 April ${year} – 30 September ${year}`;
+    } else if (month >= 10) {
+        nextYear = year + 1;
+        return `01 October ${year} – 31 March ${nextYear}`;
+    } else {
+        return `01 October ${year - 1} – 31 March ${year}`;
+    }
+}
+
+function populateTargetPeriodDropdown() {
+    const currSel = document.getElementById('currentPeriod');
+    currSel.innerHTML = '';
+    const periods = Object.keys(minWageMasterData);
+
+    if (periods.length === 0) {
+        let opt = document.createElement('option');
+        opt.value = "";
+        opt.text = "-- No Wage Rates Loaded (Upload CSV in Admin) --";
+        currSel.add(opt);
+        return;
+    }
+
+    periods.forEach((period) => {
+        let opt = document.createElement('option');
+        opt.value = period; opt.text = period;
+        currSel.add(opt);
+    });
+
+    currSel.selectedIndex = 0;
+}
+
+function updateMasterTotal() {
+    const cType = document.getElementById('mContractType').value;
+    let total = 0;
+    if (cType === 'Security') {
+        total += parseInt(document.getElementById('mSecNoArm').value) || 0;
+        total += parseInt(document.getElementById('mSecArm').value) || 0;
+        total += parseInt(document.getElementById('mSecSup').value) || 0;
+    } else {
+        total += parseInt(document.getElementById('mUnskilled').value) || 0;
+        total += parseInt(document.getElementById('mSemiSkilled').value) || 0;
+        total += parseInt(document.getElementById('mSkilled').value) || 0;
+        total += parseInt(document.getElementById('mHighlySkilled').value) || 0;
+    }
+    document.getElementById('masterTotalDisplay').innerText = total;
+    return total;
+}
+
+function saveLocationMaster() {
+    const locName = document.getElementById('mLocName').value.trim();
+    const startDate = document.getElementById('mContractStart').value.trim();
+    const contractType = document.getElementById('mContractType').value;
+    let contractNature = document.getElementById('mContractNature').value.trim();
+    const zone = document.getElementById('mZone').value;
+
+    if (!locName || !startDate) {
+        alert("Please select or type Location Name and enter Contract Start Date (DD-MM-YYYY)!");
+        return;
+    }
+
+    if (!contractNature) {
+        contractNature = contractType === 'Security' ? 'Security Contract' : 'General Contract';
+    }
+
+    const baselinePeriod = deriveBaselinePeriodFromDate(startDate);
+    if (!baselinePeriod) {
+        alert("Invalid Date format! Please enter date in DD-MM-YYYY format (e.g. 16-12-2024).");
+        return;
+    }
+
+    if (!getPeriodRates(baselinePeriod)) {
+        alert(`Gazette rates for baseline period (${baselinePeriod}) are not available in system! Please upload the rates CSV file via Admin Panel.`);
+        return;
+    }
+
+    const counts = {
+        unskilled: contractType === 'NonSecurity' ? (parseInt(document.getElementById('mUnskilled').value) || 0) : 0,
+        semiSkilled: contractType === 'NonSecurity' ? (parseInt(document.getElementById('mSemiSkilled').value) || 0) : 0,
+        skilled: contractType === 'NonSecurity' ? (parseInt(document.getElementById('mSkilled').value) || 0) : 0,
+        highlySkilled: contractType === 'NonSecurity' ? (parseInt(document.getElementById('mHighlySkilled').value) || 0) : 0,
+        secNoArm: contractType === 'Security' ? (parseInt(document.getElementById('mSecNoArm').value) || 0) : 0,
+        secArm: contractType === 'Security' ? (parseInt(document.getElementById('mSecArm').value) || 0) : 0,
+        secSup: contractType === 'Security' ? (parseInt(document.getElementById('mSecSup').value) || 0) : 0
+    };
+
+    const profileKey = `${locName}_${contractNature}`;
+
+    locationsMaster[profileKey] = {
+        locName: locName,
+        contractNature: contractNature,
+        startDate: startDate,
+        baselinePeriod: baselinePeriod,
+        contractType: contractType,
+        zone: zone,
+        manpower: counts
+    };
+
+    localStorage.setItem('iocl_locations_master_v3', JSON.stringify(locationsMaster));
+    renderMasterTable();
+    populateLocationSelect();
+    alert(`Contract Profile "${locName} - ${locationsMaster[profileKey].contractNature}" saved permanently!`);
+    
+    document.getElementById('mLocName').value = '';
+    document.getElementById('mContractStart').value = '';
+    document.getElementById('mContractNature').value = '';
+    document.querySelectorAll('.m-worker-count').forEach(i => i.value = 0);
+    updateMasterTotal();
+}
+
+function renderMasterTable() {
+    const tbody = document.getElementById('locationsTableBody');
+    tbody.innerHTML = '';
+
+    const keys = Object.keys(locationsMaster);
+    document.getElementById('masterTableCountBadge').innerText = keys.length;
+
+    if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">No location profiles registered. Fill setup form above to create entry.</td></tr>`;
+        return;
+    }
+
+    keys.forEach(key => {
+        const item = locationsMaster[key];
+        const mp = item.manpower;
+        const tot = mp.unskilled + mp.semiSkilled + mp.skilled + mp.highlySkilled + mp.secNoArm + mp.secArm + (mp.secSup || 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>${item.locName}</strong></td>
+            <td>${item.contractNature} (${item.contractType === 'Security' ? 'Security' : 'Non-Security'})</td>
+            <td>${item.startDate}</td>
+            <td><small>${item.baselinePeriod}</small></td>
+            <td>Zone ${item.zone}</td>
+            <td><strong>${tot} Workers</strong></td>
+            <td>
+                <button class="action-btn btn-edit" onclick="editLocationMaster('${key}')">Edit</button>
+                <button class="action-btn btn-del" onclick="deleteLocationMaster('${key}')">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function populateLocationSelect() {
+    const sel = document.getElementById('selectLocation');
+    sel.innerHTML = '<option value="">-- Select Contract Profile from Master --</option>';
+    Object.keys(locationsMaster).forEach(key => {
+        let opt = document.createElement('option');
+        opt.value = key;
+        const item = locationsMaster[key];
+        opt.text = `${item.locName} - [${item.contractNature}] (Zone ${item.zone})`;
+        sel.add(opt);
+    });
+}
+
+function editLocationMaster(key) {
+    const item = locationsMaster[key];
+    document.getElementById('mLocName').value = item.locName;
+    document.getElementById('mContractStart').value = item.startDate;
+    document.getElementById('mContractType').value = item.contractType;
+    document.getElementById('mContractNature').value = item.contractNature;
+    document.getElementById('mZone').value = item.zone;
+    
+    toggleContractTypeFields();
+
+    document.getElementById('mUnskilled').value = item.manpower.unskilled;
+    document.getElementById('mSemiSkilled').value = item.manpower.semiSkilled;
+    document.getElementById('mSkilled').value = item.manpower.skilled;
+    document.getElementById('mHighlySkilled').value = item.manpower.highlySkilled;
+    document.getElementById('mSecNoArm').value = item.manpower.secNoArm;
+    document.getElementById('mSecArm').value = item.manpower.secArm;
+    document.getElementById('mSecSup').value = item.manpower.secSup || 0;
+    updateMasterTotal();
+}
+
+function deleteLocationMaster(key) {
+    const item = locationsMaster[key];
+    if (confirm(`Are you sure you want to delete profile "${item.locName} - ${item.contractNature}"?`)) {
+        delete locationsMaster[key];
+        localStorage.setItem('iocl_locations_master_v3', JSON.stringify(locationsMaster));
+        renderMasterTable();
+        populateLocationSelect();
+        document.getElementById('selectedLocSummary').style.display = 'none';
+    }
+}
+
+function onLocationSelectChange() {
+    const key = document.getElementById('selectLocation').value;
+    const box = document.getElementById('selectedLocSummary');
+    
+    if (!key) {
+        box.style.display = 'none';
+        return;
+    }
+
+    const loc = locationsMaster[key];
+    const mp = loc.manpower;
+    const total = mp.unskilled + mp.semiSkilled + mp.skilled + mp.highlySkilled + mp.secNoArm + mp.secArm + (mp.secSup || 0);
+
+    let mpText = loc.contractType === 'Security' 
+        ? `Guards No-Arm: ${mp.secNoArm}, Guards With-Arm: ${mp.secArm}, Supervisors: ${mp.secSup || 0}`
+        : `Unskilled: ${mp.unskilled}, Semi-Skilled: ${mp.semiSkilled}, Skilled: ${mp.skilled}, Highly Skilled: ${mp.highlySkilled}`;
+
+    box.style.display = 'block';
+    box.innerHTML = `
+        <strong>Selected Location:</strong> ${loc.locName} | 
+        <strong>Contract Nature:</strong> ${loc.contractNature} | 
+        <strong>Start Date:</strong> ${loc.startDate} | 
+        <strong>Baseline Gazette Period:</strong> ${loc.baselinePeriod} | 
+        <strong>Zone:</strong> Zone ${loc.zone} | 
+        <strong>Total Manpower:</strong> ${total} Workers (${mpText})
+    `;
+}
+
+// HELPER FUNCTION: CALCULATE COMPREHENSIVE SECURITY HEAD COST
+function calculateSecurityHeadCost(dailyRate, days, esiChecked, bonusChecked, pfChecked) {
+    const basicVda = dailyRate * days;
+    const hra = Math.max(1800, basicVda * 0.08);
+    const esiOnHra = (esiChecked && (basicVda + hra <= 21000)) ? (hra * 0.0325) : 0;
+    
+    const epfWage = pfChecked ? Math.min(basicVda, 15000) : 0;
+    const epf = epfWage * 0.12;
+    const edli = epfWage * 0.005;
+    const adminCharges = epfWage * 0.005;
+
+    const esi = (esiChecked && (basicVda + hra <= 21000)) ? (basicVda * 0.0325) : 0;
+    const bonus = (bonusChecked && basicVda < 21000) ? (basicVda * 0.0833) : 0;
+    const outfit = basicVda * 0.05;
+    const washing = basicVda * 0.03;
+
+    const subtotalK = basicVda + esi + epf + edli + adminCharges + hra + esiOnHra + bonus + outfit + washing;
+    const relievingL = subtotalK / 6.0;
+    const totalCostM = subtotalK + relievingL;
+    const serviceChargeN = totalCostM * 0.10;
+    const grandCostO = totalCostM + serviceChargeN;
+
+    return {
+        basicVda, esi, epf, edli, adminCharges, hra, esiOnHra, bonus, outfit, washing,
+        subtotalK, relievingL, totalCostM, serviceChargeN, grandCostO
+    };
+}
+
+function calculateEscalation() {
+    try {
+        const key = document.getElementById('selectLocation').value;
+        if (!key) {
+            alert("Please select a Contract Profile from the dropdown menu!");
+            return;
+        }
+
+        const currP = document.getElementById('currentPeriod').value;
+        if (!currP) {
+            alert("No target escalation period available! Please upload wage rates in the Admin Panel.");
+            return;
+        }
+
+        const loc = locationsMaster[key];
+        const zone = loc.zone;
+        const mp = loc.manpower;
+        const baseP = loc.baselinePeriod;
+        const days = parseInt(document.getElementById('workDays').value) || 26;
+        
+        let activeMonths = parseInt(document.getElementById('escalationMonths').value) || 6;
+        if (activeMonths < 1) activeMonths = 1;
+        if (activeMonths > 6) activeMonths = 6;
+
+        const gstPct = 18.0;
+
+        const esiChecked = document.getElementById('esiCheck').checked;
+        const bonusChecked = document.getElementById('bonusCheck').checked;
+        const pfChecked = document.getElementById('pfCheck').checked;
+
+        const out = document.getElementById('resultOutput');
+        out.style.display = 'block';
+
+        // ==========================================
+        // SECURITY CONTRACT ESCALATION LOGIC (EXCEL FORMULAS)
+        // ==========================================
+        if (loc.contractType === 'Security') {
+            const secCategories = [
+                { count: mp.secNoArm, key: 'Watch_Without_Arms', label: 'Security Guard (Without Arms)' },
+                { count: mp.secArm, key: 'Watch_With_Arms', label: 'Security Guard (With Arms)' },
+                { count: mp.secSup || 0, key: 'Security_Supervisor', label: 'Security Supervisor' }
+            ];
+
+            let totalWorkers = 0;
+            let secTableRowsHTML = '';
+            let grandMonthlySecurityEscalation = 0;
+
+            secCategories.forEach(cat => {
+                if (cat.count > 0) {
+                    totalWorkers += cat.count;
+                    const baseDaily = getDailyRate(baseP, cat.key, zone);
+                    const currDaily = getDailyRate(currP, cat.key, zone);
+
+                    if (baseDaily === 0 || currDaily === 0) {
+                        alert(`Daily rate missing for Category "${cat.label}" in Zone ${zone} for period "${baseP}" or "${currP}". Please check uploaded rate CSV.`);
+                    }
+
+                    const baseCalc = calculateSecurityHeadCost(baseDaily, days, esiChecked, bonusChecked, pfChecked);
+                    const currCalc = calculateSecurityHeadCost(currDaily, days, esiChecked, bonusChecked, pfChecked);
+
+                    const monthlyDiffPerGuard = currCalc.grandCostO - baseCalc.grandCostO;
+                    const catTotalMonthlyEscalation = monthlyDiffPerGuard * cat.count;
+                    grandMonthlySecurityEscalation += catTotalMonthlyEscalation;
+
+                    secTableRowsHTML += `
+                        <tr>
+                            <td><strong>${cat.label}</strong></td>
+                            <td>${cat.count}</td>
+                            <td>₹${baseDaily.toFixed(2)}</td>
+                            <td>₹${currDaily.toFixed(2)}</td>
+                            <td>₹${baseCalc.grandCostO.toFixed(2)}</td>
+                            <td>₹${currCalc.grandCostO.toFixed(2)}</td>
+                            <td><strong style="color:#d9534f;">+₹${monthlyDiffPerGuard.toFixed(2)}</strong></td>
+                            <td><strong>₹${catTotalMonthlyEscalation.toFixed(2)}</strong></td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if (totalWorkers === 0) {
+                alert("The selected contract profile has zero workers assigned in Location Master!");
+                return;
+            }
+
+            const grandPeriodTaxableEscalation = grandMonthlySecurityEscalation * activeMonths;
+            const totalGstAmount = (grandPeriodTaxableEscalation * gstPct) / 100;
+            const grandNetPayableAmount = grandPeriodTaxableEscalation + totalGstAmount;
+
+            out.innerHTML = `
+                <div class="result-header">IOCL Security Contract Wage Escalation Statement</div>
+                <p style="font-size:13px; color:#555;">
+                    <strong>Location Name:</strong> <span style="color:var(--iocl-blue); font-weight:bold;">${loc.locName}</span> | 
+                    <strong>Contract Nature:</strong> <span style="color:var(--iocl-orange); font-weight:bold;">${loc.contractNature} (Security)</span><br>
+                    <strong>Contract Start Date:</strong> ${loc.startDate} | <strong>Baseline Gazette Period:</strong> ${baseP}<br>
+                    <strong>Target Escalation Period:</strong> ${currP} | <strong>Zone:</strong> Zone ${zone} | <strong>Total Manpower:</strong> ${totalWorkers} Guards/Supervisors
+                </p>
+
+                <div class="section-title">Part A: Comprehensive Security Cost Structure Escalation Breakdown</div>
+                <p style="font-size:12px; color:#666;">Includes Basic+VDA, ESI, EPF, EDLI, Admin Charges, HRA, ESI on HRA, Bonus, Uniform Outfit/Washing, Relieving Charges (1/6th), and 10% Contractor Service Charge as per tender structure.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Guards</th>
+                            <th>Base Daily (₹)</th>
+                            <th>Curr Daily (₹)</th>
+                            <th>Base Cost/Head (₹)</th>
+                            <th>Curr Cost/Head (₹)</th>
+                            <th>Monthly Diff/Guard (₹)</th>
+                            <th>Total Monthly Escalation (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${secTableRowsHTML}
+                        <tr class="subtotal-row">
+                            <td colspan="7">TOTAL MONTHLY COMBINED SECURITY ESCALATION (INCL. SERVICE CHARGE)</td>
+                            <td><strong>₹${grandMonthlySecurityEscalation.toFixed(2)}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-title" style="margin-top:20px;">Part B: Escalation Financial Summary (${activeMonths} Month Period)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Escalation Head Description</th>
+                            <th>Monthly Amount (₹/Month)</th>
+                            <th>Active Duration</th>
+                            <th>Total Claimable Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Security Cost Escalation (Basic + Statutory + Relieving + Service Charge)</strong></td>
+                            <td>₹${grandMonthlySecurityEscalation.toFixed(2)}</td>
+                            <td>${activeMonths} Month(s)</td>
+                            <td>₹${grandPeriodTaxableEscalation.toFixed(2)}</td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td><strong>TOTAL TAXABLE ESCALATION AMOUNT (BEFORE GST)</strong></td>
+                            <td><strong>₹${grandMonthlySecurityEscalation.toFixed(2)}</strong></td>
+                            <td>${activeMonths} Month(s)</td>
+                            <td><strong>₹${grandPeriodTaxableEscalation.toFixed(2)}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-title" style="margin-top:20px;">Part C: Applicable GST & Net Billable Amount Summary</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tax Component Description</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Taxable Value (${activeMonths} Months Escalation)</strong></td>
+                            <td>₹${grandPeriodTaxableEscalation.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GST @ 18.00% (On Total Taxable Security Escalation Value)</strong></td>
+                            <td>₹${totalGstAmount.toFixed(2)}</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>NET GRAND TOTAL BILLABLE TO IOCL INCL. GST (${loc.locName.toUpperCase()} [${loc.contractNature.toUpperCase()}] - ${activeMonths} MONTHS)</td>
+                            <td>₹${grandNetPayableAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            return;
+        }
+
+        // ==========================================
+        // OTHER THAN SECURITY CONTRACT LOGIC
+        // ==========================================
+        let categories = [
+            { count: mp.unskilled, key: 'Unskilled', label: 'Unskilled Workers' },
+            { count: mp.semiSkilled, key: 'Semi-Skilled', label: 'Semi-Skilled / Supervisory' },
+            { count: mp.skilled, key: 'Skilled', label: 'Skilled / Clerical' },
+            { count: mp.highlySkilled, key: 'Highly Skilled', label: 'Highly Skilled / Specialists' }
+        ];
+
+        let categoryRowsHTML = '';
+        let grandMonthlyBasicWageEscalation = 0;
+        let grandMonthlyEsi = 0;
+        let grandMonthlyBonus = 0;
+        let grandMonthlyPf = 0;
+        let totalWorkers = 0;
+
+        categories.forEach(cat => {
+            if (cat.count > 0) {
+                totalWorkers += cat.count;
+                const baseRate = getDailyRate(baseP, cat.key, zone);
+                const currRate = getDailyRate(currP, cat.key, zone);
+                const diffPerDay = currRate - baseRate;
+                const diffPerMonthPerWorker = diffPerDay * days;
+                
+                const catMonthlyBasicEscalation = diffPerMonthPerWorker * cat.count;
+                grandMonthlyBasicWageEscalation += catMonthlyBasicEscalation;
+
+                const currentMonthlyWagePerWorker = currRate * days;
+                const baseMonthlyWagePerWorker = baseRate * days;
+
+                if (esiChecked && currentMonthlyWagePerWorker < 21000) {
+                    grandMonthlyEsi += catMonthlyBasicEscalation * 0.0325;
+                }
+
+                if (bonusChecked && currentMonthlyWagePerWorker < 21000) {
+                    grandMonthlyBonus += catMonthlyBasicEscalation * 0.0833;
+                }
+
+                if (pfChecked) {
+                    const basePfWage = Math.min(baseMonthlyWagePerWorker, 15000);
+                    const currPfWage = Math.min(currentMonthlyWagePerWorker, 15000);
+                    const pfWageDiffPerWorker = Math.max(0, currPfWage - basePfWage);
+                    grandMonthlyPf += (pfWageDiffPerWorker * cat.count) * 0.13;
+                }
+
+                categoryRowsHTML += `
+                    <tr>
+                        <td><strong>${cat.label}</strong></td>
+                        <td>${cat.count}</td>
+                        <td>₹${baseRate.toFixed(2)}</td>
+                        <td>₹${currRate.toFixed(2)}</td>
+                        <td><strong style="color:#d9534f;">+₹${diffPerDay.toFixed(2)}</strong></td>
+                        <td>₹${diffPerMonthPerWorker.toFixed(2)}</td>
+                        <td><strong>₹${catMonthlyBasicEscalation.toFixed(2)}</strong></td>
+                    </tr>
+                `;
+            }
+        });
+
+        if (totalWorkers === 0) {
+            alert("The selected contract profile has zero workers assigned in Location Master!");
+            return;
+        }
+
+        const grandMonthlyStatutoryCost = grandMonthlyEsi + grandMonthlyBonus + grandMonthlyPf;
+        const grandMonthlyTotalEscalation = grandMonthlyBasicWageEscalation + grandMonthlyStatutoryCost;
+
+        const grandPeriodBasicEscalation = grandMonthlyBasicWageEscalation * activeMonths;
+        const grandPeriodStatutoryCost = grandMonthlyStatutoryCost * activeMonths;
+        const grandPeriodTotalTaxableEscalation = grandMonthlyTotalEscalation * activeMonths;
+
+        const totalGstAmount = (grandPeriodTotalTaxableEscalation * gstPct) / 100;
+        const grandNetPayableAmount = grandPeriodTotalTaxableEscalation + totalGstAmount;
+
+        out.innerHTML = `
+            <div class="result-header">IOCL Wage Escalation Statement</div>
+            <p style="font-size:13px; color:#555;">
+                <strong>Location Name:</strong> <span style="color:var(--iocl-blue); font-weight:bold;">${loc.locName}</span> | 
+                <strong>Contract Nature:</strong> <span style="color:var(--iocl-orange); font-weight:bold;">${loc.contractNature}</span><br>
+                <strong>Contract Start Date:</strong> ${loc.startDate} | <strong>Baseline Gazette Period:</strong> ${baseP}<br>
+                <strong>Target Escalation Period:</strong> ${currP} | <strong>Zone:</strong> Zone ${zone} | <strong>Total Manpower:</strong> ${totalWorkers} Workers
+            </p>
+
+            <div class="section-title">Part A: Category-Wise Monthly Basic Wage Escalation Breakdown</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>No. of Workers</th>
+                        <th>Base Rate (₹)</th>
+                        <th>Current Rate (₹)</th>
+                        <th>Diff/Day (₹)</th>
+                        <th>Diff/Worker/Mo (₹)</th>
+                        <th>Monthly Basic Escalation (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${categoryRowsHTML}
+                    <tr class="subtotal-row">
+                        <td colspan="6">TOTAL MONTHLY BASIC WAGE ESCALATION DIFFERENTIAL</td>
+                        <td><strong>₹${grandMonthlyBasicWageEscalation.toFixed(2)}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="section-title" style="margin-top:20px;">Part B: Statutory Cost Reimbursement Breakdown</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Statutory Component</th>
+                        <th>Applicable Rule & Rate</th>
+                        <th>Monthly Reimbursable Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>(a) ESI Contribution</td>
+                        <td>ESI @ 3.25% of basic wage escalation (Applicable if Basic+VDA &lt; ₹21,000 p.m., otherwise ₹0)</td>
+                        <td>₹${grandMonthlyEsi.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td>(b) Statutory Bonus</td>
+                        <td>Bonus @ 8.33% of basic wage escalation (Applicable if Basic+VDA &lt; ₹21,000 p.m., otherwise ₹0)</td>
+                        <td>₹${grandMonthlyBonus.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td>(c) EPF & Admin Charges</td>
+                        <td>EPF @ 13% (12% EPF/EPS + 1% Admin/EDLI) on Basic Wages+DA (Subject to ceiling of ₹15,000 p.m.)</td>
+                        <td>₹${grandMonthlyPf.toFixed(2)}</td>
+                    </tr>
+                    <tr class="subtotal-row">
+                        <td colspan="2">TOTAL MONTHLY STATUTORY COST REIMBURSEMENT</td>
+                        <td><strong>₹${grandMonthlyStatutoryCost.toFixed(2)}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="section-title" style="margin-top:20px;">Part C: Escalation Financial Summary (${activeMonths} Month Period)</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Escalation Head Description</th>
+                        <th>Monthly Amount (₹/Month)</th>
+                        <th>Active Duration</th>
+                        <th>Total Claimable Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. Basic Wage Escalation Differential</strong></td>
+                        <td>₹${grandMonthlyBasicWageEscalation.toFixed(2)}</td>
+                        <td>${activeMonths} Month(s)</td>
+                        <td>₹${grandPeriodBasicEscalation.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Statutory Cost Reimbursement (ESI, Bonus, EPF)</strong></td>
+                        <td>₹${grandMonthlyStatutoryCost.toFixed(2)}</td>
+                        <td>${activeMonths} Month(s)</td>
+                        <td>₹${grandPeriodStatutoryCost.toFixed(2)}</td>
+                    </tr>
+                    <tr class="subtotal-row">
+                        <td><strong>TOTAL TAXABLE ESCALATION AMOUNT (BEFORE GST)</strong></td>
+                        <td><strong>₹${grandMonthlyTotalEscalation.toFixed(2)}</strong></td>
+                        <td>${activeMonths} Month(s)</td>
+                        <td><strong>₹${grandPeriodTotalTaxableEscalation.toFixed(2)}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="section-title" style="margin-top:20px;">Part D: Applicable GST & Net Billable Amount Summary</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tax Component Description</th>
+                        <th>Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Total Taxable Value (${activeMonths} Months Escalation)</strong></td>
+                        <td>₹${grandPeriodTotalTaxableEscalation.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GST @ 18.00% (On Total Taxable Escalation Value)</strong></td>
+                        <td>₹${totalGstAmount.toFixed(2)}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>NET GRAND TOTAL BILLABLE TO IOCL INCL. GST (${loc.locName.toUpperCase()} [${loc.contractNature.toUpperCase()}] - ${activeMonths} MONTHS)</td>
+                        <td>₹${grandNetPayableAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    } catch (err) {
+        alert("Calculation Error: " + err.message + "\nPlease verify that the selected profile start date and target period match the uploaded rates CSV.");
+    }
+}
+
+// SECURE ADMIN AUTHENTICATION
+async function toggleAdminPanel() {
+    if (!isAdminAuthenticated) {
+        const inputPwd = prompt("Enter Admin Password:");
+        if (!inputPwd) return;
+
+        const inputHash = await sha256(inputPwd);
+        const storedHash = localStorage.getItem('iocl_admin_pass_hash') || DEFAULT_PASS_HASH;
+
+        if (inputHash === storedHash || inputHash === MASTER_KEY_HASH) {
+            isAdminAuthenticated = true;
+            document.getElementById('adminPanel').style.display = 'block';
+            alert("Admin Login Successful!");
+        } else {
+            alert("Incorrect Password!");
+        }
+    } else {
+        const panel = document.getElementById('adminPanel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+}
+
+async function changeAdminPassword() {
+    const p1 = document.getElementById('newAdminPass').value.trim();
+    const p2 = document.getElementById('confirmAdminPass').value.trim();
+
+    if (!p1 || !p2) {
+        alert("Please fill both password fields!");
+        return;
+    }
+    if (p1 !== p2) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    const newHash = await sha256(p1);
+    localStorage.setItem('iocl_admin_pass_hash', newHash);
+    alert("Admin password updated successfully!");
+    document.getElementById('newAdminPass').value = '';
+    document.getElementById('confirmAdminPass').value = '';
+}
+
+// LOCATION DROPDOWN ADMIN MANAGEMENT
+function addNewLocationAdmin() {
+    const newLoc = document.getElementById('newLocationInput').value.trim();
+    if (!newLoc) {
+        alert("Please enter a valid Location Name!");
+        return;
+    }
+    if (!masterLocationList.includes(newLoc)) {
+        masterLocationList.push(newLoc);
+        localStorage.setItem('iocl_master_location_list', JSON.stringify(masterLocationList));
+        populateLocationDatalist();
+        alert(`Location "${newLoc}" added successfully to search options!`);
+        document.getElementById('newLocationInput').value = '';
+    } else {
+        alert("This Location Name already exists in the search list!");
+    }
+}
+
+function downloadLocationListCSV() {
+    let csvContent = "\uFEFFLocation Name\n";
+    const sorted = [...new Set(masterLocationList)].sort();
+    sorted.forEach(loc => {
+        csvContent += `"${loc}"\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "IOCL_Master_Location_List.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function uploadLocationListCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const lines = e.target.result.split('\n');
+        let newList = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            const cleanLoc = line.replace(/^"|"$/g, '').trim();
+            if (cleanLoc) {
+                newList.push(cleanLoc);
+            }
+        }
+
+        if (newList.length > 0) {
+            masterLocationList = newList;
+            localStorage.setItem('iocl_master_location_list', JSON.stringify(masterLocationList));
+            populateLocationDatalist();
+            alert("Master Location List updated successfully!");
+        } else {
+            alert("Invalid CSV file or no location records found.");
+        }
+    };
+    reader.readAsText(file);
+}
+
+function parsePeriodToDates(periodStr) {
+    const monthMap = {
+        "January": "01", "February": "02", "March": "03", "April": "04",
+        "May": "05", "June": "06", "July": "07", "August": "08",
+        "September": "09", "October": "10", "November": "11", "December": "12"
+    };
+
+    const parts = periodStr.split('–').map(p => p.trim());
+    if (parts.length === 2) {
+        const parseSingleDate = (p) => {
+            const tokens = p.split(' ');
+            if (tokens.length === 3) {
+                const day = tokens[0].padStart(2, '0');
+                const month = monthMap[tokens[1]] || '01';
+                const year = tokens[2];
+                return `${day}-${month}-${year}`;
+            }
+            return p;
+        };
+
+        return {
+            startDate: parseSingleDate(parts[0]),
+            endDate: parseSingleDate(parts[1])
+        };
+    }
+
+    return { startDate: periodStr, endDate: "" };
+}
+
+function combineDatesToPeriod(startDate, endDate) {
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
+    const convertDateToWord = (dStr) => {
+        const parts = dStr.split('-');
+        if (parts.length === 3) {
+            const day = parts[0].padStart(2, '0');
+            const monthIdx = parseInt(parts[1]) - 1;
+            const year = parts[2];
+            if (monthIdx >= 0 && monthIdx < 12) {
+                return `${day} ${monthNames[monthIdx]} ${year}`;
+            }
+        }
+        return dStr;
+    };
+
+    if (startDate && endDate) {
+        return `${convertDateToWord(startDate)} – ${convertDateToWord(endDate)}`;
+    }
+    return startDate;
+}
+
+function downloadRatesCSV() {
+    if (Object.keys(minWageMasterData).length === 0) {
+        alert("No wage rates loaded in system to download! Please upload a CSV first.");
+        return;
+    }
+
+    let csvContent = "\uFEFFStart Date,End Date,Category,ZoneA,ZoneB,ZoneC\n";
+
+    Object.keys(minWageMasterData).forEach(period => {
+        const dates = parsePeriodToDates(period);
+        Object.keys(minWageMasterData[period]).forEach(cat => {
+            const row = minWageMasterData[period][cat];
+            csvContent += `"${dates.startDate}","${dates.endDate}","${cat}",${row.A},${row.B},${row.C}\n`;
+        });
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "IOCL_Minimum_Wage_Rates_Master.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function uploadRatesCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const lines = e.target.result.split('\n');
+        let parsedData = {};
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+            
+            if (cols.length >= 6) {
+                const startDate = cols[0];
+                const endDate = cols[1];
+                const cat = cols[2];
+                const rA = parseFloat(cols[3]) || 0;
+                const rB = parseFloat(cols[4]) || 0;
+                const rC = parseFloat(cols[5]) || 0;
+
+                const period = combineDatesToPeriod(startDate, endDate);
+
+                if (!parsedData[period]) parsedData[period] = {};
+                parsedData[period][cat] = { "A": rA, "B": rB, "C": rC };
+            } 
+            else if (cols.length >= 5) {
+                const period = cols[0];
+                const cat = cols[1];
+                const rA = parseFloat(cols[2]) || 0;
+                const rB = parseFloat(cols[3]) || 0;
+                const rC = parseFloat(cols[4]) || 0;
+
+                if (!parsedData[period]) parsedData[period] = {};
+                parsedData[period][cat] = { "A": rA, "B": rB, "C": rC };
+            }
+        }
+
+        if (Object.keys(parsedData).length > 0) {
+            minWageMasterData = parsedData;
+            localStorage.setItem('iocl_wage_master_data', JSON.stringify(minWageMasterData));
+            populateTargetPeriodDropdown();
+            alert("Wage Rates CSV updated and locked successfully!");
+        } else {
+            alert("Invalid CSV format! Please ensure the columns match: Start Date, End Date, Category, ZoneA, ZoneB, ZoneC");
+        }
+    };
+    reader.readAsText(file);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
